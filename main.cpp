@@ -826,9 +826,6 @@ int main() {
     DrawCube(boxCenter, 5.0f, 5.0f, 5.0f, Fade(SKYBLUE, 0.07f));
     DrawCubeWires(boxCenter, 5.0f, 5.0f, 5.0f, BLUE);
 
-    DrawPiecePreview(pieceA, {-8.0f, 0.5f, 0.0f}, ORANGE, MAROON);
-    DrawPiecePreview(pieceB, {7.0f, 0.5f, 0.0f}, GREEN, DARKGREEN);
-
     EndMode3D();
 
     DrawText("Rechte Maustaste halten + Maus bewegen: Kamera drehen", 20, 20, 20, DARKGRAY);

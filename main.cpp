@@ -699,6 +699,7 @@ int main() {
   pieceIndexToType.reserve(12);
   for (int i = 0; i < 6; ++i) pieceIndexToType.push_back(kPieceTypeA);
   for (int i = 0; i < 6; ++i) pieceIndexToType.push_back(kPieceTypeB);
+  std::vector<bool> pieceVisible(pieceIndexToType.size(), true);
   const std::array<uint8_t, kPieceTypeCount> pieceTypeCounts = {6, 6};
 
   std::vector<int> selectedPlacement(pieceIndexToType.size(), -1);
@@ -739,6 +740,11 @@ int main() {
   float pitch = 0.61547971f;
   float radius = 11.0f;
 
+  const int pieceTogglePanelX = 20;
+  const int pieceTogglePanelY = 290;
+  const int pieceToggleRowHeight = 24;
+  const int pieceToggleBoxSize = 16;
+
   while (!WindowShouldClose()) {
     const float zoomDelta = GetMouseWheelMove();
     if (zoomDelta != 0.0f) {
@@ -762,6 +768,21 @@ int main() {
         orbitTarget.x + radius * cosf(pitch) * cosf(yaw),
         orbitTarget.y + radius * sinf(pitch),
         orbitTarget.z + radius * cosf(pitch) * sinf(yaw)};
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+      const Vector2 mousePos = GetMousePosition();
+      for (int i = 0; i < static_cast<int>(pieceVisible.size()); ++i) {
+        const Rectangle toggleBox = {
+            static_cast<float>(pieceTogglePanelX),
+            static_cast<float>(pieceTogglePanelY + i * pieceToggleRowHeight),
+            static_cast<float>(pieceToggleBoxSize),
+            static_cast<float>(pieceToggleBoxSize)};
+        if (CheckCollisionPointRec(mousePos, toggleBox)) {
+          pieceVisible[i] = !pieceVisible[i];
+          break;
+        }
+      }
+    }
 
     std::vector<int> placementSnapshot;
     if (hasSolution.load(std::memory_order_relaxed)) {
@@ -793,6 +814,7 @@ int main() {
         MAROON, DARKGREEN, DARKBROWN, BROWN, MAGENTA, DARKPURPLE, BLUE, DARKGREEN};
     if (hasSolution.load(std::memory_order_relaxed)) {
       for (int i = 0; i < static_cast<int>(pieceIndexToType.size()); ++i) {
+        if (!pieceVisible[i]) continue;
         if (i >= static_cast<int>(placementSnapshot.size()) || placementSnapshot[i] < 0) continue;
         const int typeIndex = pieceIndexToType[i];
         const Placement& placement = pieceTypes[typeIndex].placements[placementSnapshot[i]];
@@ -827,6 +849,24 @@ int main() {
              20, 205, 20, DARKGRAY);
     DrawText(TextFormat("Iterations tried: %llu", static_cast<unsigned long long>(iterationCounter.load(std::memory_order_relaxed))),
              20, 230, 20, DARKGRAY);
+    DrawText("Pieces ein-/ausblenden (Klick auf Box):", pieceTogglePanelX, pieceTogglePanelY - 28, 20, DARKGRAY);
+    int visibleCount = 0;
+    for (bool isVisible : pieceVisible) {
+      if (isVisible) ++visibleCount;
+    }
+    DrawText(TextFormat("Sichtbar: %i/%i", visibleCount, static_cast<int>(pieceVisible.size())),
+             pieceTogglePanelX, pieceTogglePanelY - 4, 18, DARKGRAY);
+    for (int i = 0; i < static_cast<int>(pieceVisible.size()); ++i) {
+      const int typeIndex = pieceIndexToType[i];
+      const Color markerColor = pieceColors[i % pieceColors.size()];
+      const int rowY = pieceTogglePanelY + i * pieceToggleRowHeight;
+      DrawRectangleLines(pieceTogglePanelX, rowY, pieceToggleBoxSize, pieceToggleBoxSize, DARKGRAY);
+      if (pieceVisible[i]) {
+        DrawRectangle(pieceTogglePanelX + 3, rowY + 3, pieceToggleBoxSize - 5, pieceToggleBoxSize - 5, markerColor);
+      }
+      DrawText(TextFormat("Piece %02i (%s)", i + 1, typeIndex == kPieceTypeA ? "A" : "B"),
+               pieceTogglePanelX + pieceToggleBoxSize + 10, rowY - 1, 20, DARKGRAY);
+    }
     DrawFPS(20, 255);
 
     EndDrawing();

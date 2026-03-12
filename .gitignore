@@ -1,0 +1,7 @@
+# Jetbrains specific IDE files
+/.idea
+
+# build directories
+/build
+/build-raylib
+/cmake-build-debug

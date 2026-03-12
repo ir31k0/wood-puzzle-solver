@@ -634,7 +634,6 @@ std::vector<Int3> BuildPieceB() {
     }
   };
 
-  // Layer von unten nach oben: 2x2, 2x1, 2x1, 2x2
   addRectLayer(0, 2, 2);
   addRectLayer(1, 2, 1);
   addRectLayer(2, 2, 1);
@@ -671,7 +670,7 @@ void DrawPlacementMask(const Mask125& mask, Color fill, Color wire) {
     }
   }
 }
-}  // namespace
+}
 
 int main() {
   static_assert(kCellCount == 125, "Expected a 5x5x5 board.");
@@ -822,7 +821,6 @@ int main() {
       }
     }
 
-    // Transparent hull last, so it does not occlude pieces via depth writes.
     DrawCube(boxCenter, 5.0f, 5.0f, 5.0f, Fade(SKYBLUE, 0.07f));
     DrawCubeWires(boxCenter, 5.0f, 5.0f, 5.0f, BLUE);
 

@@ -741,7 +741,7 @@ int main() {
   float radius = 11.0f;
 
   const int pieceTogglePanelX = 20;
-  const int pieceTogglePanelY = 290;
+  const int pieceTogglePanelY = 170;
   const int pieceToggleRowHeight = 24;
   const int pieceToggleBoxSize = 16;
 
@@ -774,7 +774,7 @@ int main() {
       for (int i = 0; i < static_cast<int>(pieceVisible.size()); ++i) {
         const Rectangle toggleBox = {
             static_cast<float>(pieceTogglePanelX),
-            static_cast<float>(pieceTogglePanelY + i * pieceToggleRowHeight),
+            static_cast<float>(pieceTogglePanelY + i * pieceToggleRowHeight + 25),
             static_cast<float>(pieceToggleBoxSize),
             static_cast<float>(pieceToggleBoxSize)};
         if (CheckCollisionPointRec(mousePos, toggleBox)) {
@@ -830,41 +830,29 @@ int main() {
 
     DrawText("Rechte Maustaste halten + Maus bewegen: Kamera drehen", 20, 20, 20, DARKGRAY);
     DrawText("Mausrad: Zoom", 20, 45, 20, DARKGRAY);
-    DrawText(TextFormat("Piece A: %s", pieceA.name.c_str()), 20, 80, 20, DARKGRAY);
-    DrawText(TextFormat("Voxels A: %i | Placements A: %i", static_cast<int>(pieceA.voxels.size()),
-                        static_cast<int>(pieceA.placements.size())),
-             20, 105, 20, DARKGRAY);
-    DrawText(TextFormat("Piece B: %s", pieceB.name.c_str()), 20, 130, 20, DARKGRAY);
-    DrawText(TextFormat("Voxels B: %i | Placements B: %i", static_cast<int>(pieceB.voxels.size()),
-                        static_cast<int>(pieceB.placements.size())),
-             20, 155, 20, DARKGRAY);
+    DrawText(TextFormat("Iterations tried: %llu", static_cast<unsigned long long>(iterationCounter.load(std::memory_order_relaxed))),
+             20, 70, 20, DARKGRAY);
+    DrawText(TextFormat("Solve time: %02i:%02i:%02i.%03i", solveHours, solveMinutes, solveSeconds, solveMilliseconds),
+             20, 95, 20, DARKGRAY);
     const bool solutionFound = hasSolution.load(std::memory_order_relaxed);
     DrawText(TextFormat("Solver status: %s",
                         isDone ? (solutionFound ? "DONE (FOUND)" : "DONE (NO SOLUTION)") : "SEARCHING..."),
-             20, 180, 20, isDone ? (solutionFound ? DARKGREEN : RED) : DARKBLUE);
-    DrawText(TextFormat("Solve time: %02i:%02i:%02i.%03i", solveHours, solveMinutes, solveSeconds, solveMilliseconds),
-             20, 205, 20, DARKGRAY);
-    DrawText(TextFormat("Iterations tried: %llu", static_cast<unsigned long long>(iterationCounter.load(std::memory_order_relaxed))),
-             20, 230, 20, DARKGRAY);
-    DrawText("Pieces ein-/ausblenden (Klick auf Box):", pieceTogglePanelX, pieceTogglePanelY - 28, 20, DARKGRAY);
-    int visibleCount = 0;
-    for (bool isVisible : pieceVisible) {
-      if (isVisible) ++visibleCount;
-    }
-    DrawText(TextFormat("Sichtbar: %i/%i", visibleCount, static_cast<int>(pieceVisible.size())),
-             pieceTogglePanelX, pieceTogglePanelY - 4, 18, DARKGRAY);
+             20, 120, 20, isDone ? (solutionFound ? DARKGREEN : RED) : DARKBLUE);
+
+
+    DrawText("Pieces ein-/ausblenden:", pieceTogglePanelX, pieceTogglePanelY, 20, DARKGRAY);
     for (int i = 0; i < static_cast<int>(pieceVisible.size()); ++i) {
       const int typeIndex = pieceIndexToType[i];
       const Color markerColor = pieceColors[i % pieceColors.size()];
-      const int rowY = pieceTogglePanelY + i * pieceToggleRowHeight;
+      const int rowY = pieceTogglePanelY + i * pieceToggleRowHeight + 25;
       DrawRectangleLines(pieceTogglePanelX, rowY, pieceToggleBoxSize, pieceToggleBoxSize, DARKGRAY);
       if (pieceVisible[i]) {
-        DrawRectangle(pieceTogglePanelX + 3, rowY + 3, pieceToggleBoxSize - 5, pieceToggleBoxSize - 5, markerColor);
+        DrawRectangle(pieceTogglePanelX + 2, rowY + 3, pieceToggleBoxSize - 5, pieceToggleBoxSize - 5, markerColor);
       }
       DrawText(TextFormat("Piece %02i (%s)", i + 1, typeIndex == kPieceTypeA ? "A" : "B"),
                pieceTogglePanelX + pieceToggleBoxSize + 10, rowY - 1, 20, DARKGRAY);
     }
-    DrawFPS(20, 255);
+    DrawFPS(screenWidth - 90, 20);
 
     EndDrawing();
   }
